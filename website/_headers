@@ -1,0 +1,32 @@
+# Rules that match the same path are merged, so Cache-Control is set only on exact asset paths.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+
+# Media: 30 days.
+/demo.mp4
+  Cache-Control: public, max-age=2592000
+/poster.jpg
+  Cache-Control: public, max-age=2592000
+/og-preview.png
+  Cache-Control: public, max-age=2592000
+/logo.svg
+  Cache-Control: public, max-age=2592000
+/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+# File names carry no content hash, so code and data are kept for an hour and then revalidated.
+/styles.css
+  Cache-Control: public, max-age=3600, must-revalidate
+/terminal-player.css
+  Cache-Control: public, max-age=3600, must-revalidate
+/app.js
+  Cache-Control: public, max-age=3600, must-revalidate
+/terminal-player.js
+  Cache-Control: public, max-age=3600, must-revalidate
+/demo-data.json
+  Cache-Control: public, max-age=3600, must-revalidate
