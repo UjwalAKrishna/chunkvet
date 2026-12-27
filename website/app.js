@@ -1,4 +1,4 @@
-import { createPlayer } from './terminal-player.js';
+import { createPlayer } from './terminal-player.js?v=2';
 
 const COPIED_MS = 2000;
 const TILT_DEG = 3;
@@ -40,7 +40,7 @@ function setUpCopyButtons() {
 async function setUpTerminal() {
   const target = document.getElementById('terminal');
   try {
-    const response = await fetch('demo-data.json');
+    const response = await fetch('demo-data.json?v=2');
     if (!response.ok) throw new Error(`demo-data.json: HTTP ${response.status}`);
     createPlayer(target, { data: await response.json(), autoplay: true });
   } catch (error) {
