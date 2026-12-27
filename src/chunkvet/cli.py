@@ -171,7 +171,10 @@ def _exit_code(result: LintResult, fail_on: str) -> int:
 
 
 def _use_color(disabled: bool) -> bool:
-    if disabled or os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+    if disabled or os.environ.get("NO_COLOR"):
+        return False
+    forced = os.environ.get("FORCE_COLOR", "0") not in ("", "0")
+    if not forced and not sys.stdout.isatty():
         return False
     if sys.platform == "win32":
         os.system("")  # switches on ANSI escape handling in older Windows consoles

@@ -147,6 +147,23 @@ def test_colour_switches(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "\x1b[" not in output()
 
 
+def test_force_color(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    def output(*args: str) -> str:
+        main([CHUNKS, *args])
+        return capsys.readouterr().out
+
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    assert "\x1b[" in output()
+    assert "\x1b[" not in output("--no-color")
+    assert "\x1b[" not in output("--json")
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert "\x1b[" not in output()
+    monkeypatch.delenv("NO_COLOR")
+    monkeypatch.setenv("FORCE_COLOR", "0")
+    assert "\x1b[" not in output()
+
+
 def test_module_entry_point() -> None:
     command = [sys.executable, "-m", "chunkvet", "--version"]
     done = subprocess.run(command, capture_output=True, text=True, check=True)
