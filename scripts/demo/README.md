@@ -21,6 +21,13 @@ npm run record    # writes assets/demo.mp4 and assets/demo.gif, takes about two 
 npm run og        # writes assets/og-preview.png
 ```
 
+Then copy the video to the site and take its poster from the frame with the split table:
+
+```sh
+cp ../../assets/demo.mp4 ../../website/demo.mp4
+ffmpeg -y -ss 11 -i ../../website/demo.mp4 -frames:v 1 -q:v 3 -update 1 ../../website/poster.jpg
+```
+
 - All report text comes from the CLI at capture time. To change it, change `examples/` or the commands in
   `capture.mjs`, not `demo-data.json`.
 - The `jq .summary` output is printed by Node from the real JSON report, so `jq` is not needed.

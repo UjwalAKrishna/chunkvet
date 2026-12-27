@@ -87,7 +87,10 @@
 .tp-viewport {
   height: calc(var(--tp-rows) * var(--tp-line-height) * 1em + 2em);
   overflow: auto;
-  padding: 1em;
+  /* Scrolled lines show through padding but not through a border, so the space above and below is a border. */
+  border: solid transparent;
+  border-width: 1em 0;
+  padding: 0 1em;
   scrollbar-color: var(--tp-border) transparent;
   scrollbar-width: thin;
 }
