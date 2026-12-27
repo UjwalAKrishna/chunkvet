@@ -282,6 +282,7 @@ export function createPlayer(element, options = {}) {
   let raf = 0;
   let lastFrame = 0;
   let typed = null;
+  let showsFrame = false; // the last output was a full-screen frame, which is read from its top
   let resolveFinished;
   let finished;
   const armFinished = () => (finished = new Promise((resolve) => (resolveFinished = resolve)));
@@ -289,6 +290,7 @@ export function createPlayer(element, options = {}) {
 
   function clearScreen() {
     screen.replaceChildren();
+    screen.style.paddingBottom = '';
     typed = null;
   }
 
@@ -316,15 +318,33 @@ export function createPlayer(element, options = {}) {
     return event.kind === 'frame';
   }
 
+  /** Show the newest output with a whole line at the top. The viewport rarely fits a whole number of lines. */
+  function scrollToEnd() {
+    screen.style.paddingBottom = '';
+    const hidden = screen.offsetHeight - viewport.clientHeight;
+    let top = 0;
+    if (hidden > 0) {
+      const tops = Array.from(screen.children, (line) => line.offsetTop - screen.offsetTop);
+      // These sizes are rounded to whole pixels, so allow one pixel of error.
+      top = tops.find((value) => value >= hidden - 1) ?? hidden;
+      screen.style.paddingBottom = `${Math.max(0, top - hidden)}px`;
+    }
+    viewport.scrollTop = top;
+  }
+
+  function alignScroll() {
+    if (showsFrame) viewport.scrollTop = 0;
+    else scrollToEnd();
+  }
+
   function drain(limit) {
     const { events } = timelines[index];
     let changed = false;
-    let toTop = false;
     while (next < events.length && events[next].t <= limit) {
-      toTop = apply(events[next++]);
+      showsFrame = apply(events[next++]);
       changed = true;
     }
-    if (changed) viewport.scrollTop = toTop ? 0 : viewport.scrollHeight;
+    if (changed) alignScroll();
   }
 
   function enter(i) {
@@ -438,10 +458,15 @@ export function createPlayer(element, options = {}) {
   };
   reducedMotion.addEventListener('change', onMotionChange);
 
+  // A new width or font size moves every line.
+  const resizeObserver = new ResizeObserver(alignScroll);
+  resizeObserver.observe(viewport);
+
   let observer = null;
   function destroy() {
     stop();
     observer?.disconnect();
+    resizeObserver.disconnect();
     reducedMotion.removeEventListener('change', onMotionChange);
     listeners.clear();
     root.remove();
