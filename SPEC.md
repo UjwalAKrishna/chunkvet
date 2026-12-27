@@ -52,7 +52,7 @@ uvx chunkvet chunks.jsonl --json          # machine-readable report for CI
 | `--fail-on <error\|warning\|never>` | Exit 1 threshold, default `error`. |
 | `--top <n>` | Number of worst boundaries to preview, default 5. |
 | `--json` | JSON report to stdout, nothing else. |
-| `--no-color` | Disable ANSI colour. Also honour `NO_COLOR` and non-TTY stdout. |
+| `--no-color` | Disable ANSI colour. Also honour `NO_COLOR` and non-TTY stdout. `FORCE_COLOR=1` keeps colour when stdout is not a TTY. |
 | `-h, --help`, `--version` | Usual meaning. |
 
 Exit codes: `0` clean under `--fail-on`, `1` findings at or above the threshold, `2` usage or input error
