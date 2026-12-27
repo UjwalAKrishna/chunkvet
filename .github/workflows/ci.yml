@@ -1,13 +1,28 @@
 name: CI
 
-# "*" does not cross "/", so Markdown fixtures under examples/ and tests/ still run the workflow.
+# Docs, media and the static site skip CI. README.md is checked, because ruff formats its code blocks and
+# it is the PyPI page. "*" does not cross "/", so Markdown fixtures under examples/ and tests/ still run.
 on:
   pull_request:
     branches: [develop, main]
-    paths-ignore: ["*.md", "MARKETING/**", "assets/**"]
+    paths:
+      - "**"
+      - "!*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
+      - "!wrangler.toml"
   push:
     branches: [main]
-    paths-ignore: ["*.md", "MARKETING/**", "assets/**"]
+    paths:
+      - "**"
+      - "!*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
+      - "!wrangler.toml"
 
 concurrency:
   group: ci-${{ github.ref }}
