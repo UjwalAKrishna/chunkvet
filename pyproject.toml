@@ -58,6 +58,9 @@ Changelog = "https://github.com/UjwalAKrishna/chunkvet/releases"
 [tool.hatch.build.targets.wheel]
 packages = ["src/chunkvet"]
 
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
