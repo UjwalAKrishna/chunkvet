@@ -1,0 +1,105 @@
+name: CI
+
+# Docs, media and the static site skip CI. README.md is checked, because ruff formats its code blocks and
+# it is the PyPI page. "*" does not cross "/", so Markdown fixtures under examples/ and tests/ still run.
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - "**"
+      - "!*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
+      - "!wrangler.toml"
+  push:
+    branches: [main]
+    paths:
+      - "**"
+      - "!*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
+      - "!wrangler.toml"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+
+  test:
+    # The matrix is small on purpose: macOS minutes are billed at 10x on private repositories.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.11"}
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.13"}
+          - {os: macos-latest, python: "3.13"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: pytest
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install build
+      - run: python -m build
+      - run: pipx run twine check dist/*
+      - name: Smoke test the wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet dist/*.whl
+          "$RUNNER_TEMP/venv/bin/chunkvet" --version
+          status=0
+          "$RUNNER_TEMP/venv/bin/chunkvet" examples/chunks.jsonl --json > "$RUNNER_TEMP/report.json" || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "::error::expected exit code 1, got $status"
+            exit 1
+          fi
+          python -m json.tool "$RUNNER_TEMP/report.json"
+      - name: Smoke test the tiktoken extra
+        run: |
+          wheel=$(echo dist/*.whl)
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet "${wheel}[tiktoken]"
+          "$RUNNER_TEMP/venv/bin/python" -c 'import tiktoken'
+          if ! "$RUNNER_TEMP/venv/bin/python" -c 'import tiktoken; tiktoken.get_encoding("cl100k_base")'; then
+            echo "::warning::skipped the tiktoken run: the tokenizer data could not be downloaded"
+            exit 0
+          fi
+          "$RUNNER_TEMP/venv/bin/chunkvet" examples/chunks.jsonl --tokenizer tiktoken --fail-on never

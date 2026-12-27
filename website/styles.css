@@ -1,0 +1,370 @@
+:root {
+  color-scheme: dark light;
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --border: #2c323a;
+  --text: #e8eaed;
+  --muted: #a3acb8;
+  --accent: #f59e0b;
+  --accent-text: #fbbf4a;
+  --on-accent: #1a1204;
+  --error: #ff8f92;
+  --warning: #f5cd6a;
+  --tp-accent: #f59e0b;
+  --mono: "Cascadia Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --border: #d5d2cc;
+    --text: #1c1f24;
+    --muted: #525a66;
+    --accent-text: #92400e;
+    --error: #b4232a;
+    --warning: #854d0e;
+  }
+
+  /* The terminal stays dark, the controls around it sit on the light page. */
+  .tp-controls {
+    --tp-accent: #b45309;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap {
+  width: min(62rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 1;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- hero */
+
+.hero {
+  padding: 3rem 0 2.25rem;
+  text-align: center;
+}
+
+.hero h1 {
+  margin: 0;
+}
+
+.hero img {
+  width: min(20rem, 85%);
+  height: auto;
+}
+
+.pitch {
+  max-width: 38rem;
+  margin: 1rem auto 1.5rem;
+  font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.install {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.install code {
+  font-size: clamp(0.85rem, 4vw, 1rem);
+  white-space: nowrap;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.button,
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button:hover,
+.copy:hover {
+  border-color: var(--text);
+}
+
+.copy {
+  flex: none;
+  min-width: 4.75rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.copy[hidden] {
+  display: none;
+}
+
+/* ---- sections */
+
+section {
+  padding-top: 4rem;
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #07090c;
+}
+
+#terminal {
+  --tp-rows: 22;
+  min-height: 20rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+td:nth-child(-n + 2) {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.sev {
+  font-weight: 700;
+}
+
+.sev.error {
+  color: var(--error);
+}
+
+.sev.warning {
+  color: var(--warning);
+}
+
+.snippet {
+  margin-top: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 1rem;
+  line-height: 1.55;
+}
+
+pre:focus-visible {
+  outline-offset: -2px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 2rem;
+}
+
+.columns ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.columns li + li {
+  margin-top: 0.5rem;
+}
+
+.cta {
+  text-align: center;
+}
+
+.cta p {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 4rem;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+footer p {
+  margin: 0;
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+/* Below this width the four columns are too narrow to read, so each rule becomes a block. */
+@media (max-width: 40rem) {
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child {
+    border-bottom: 0;
+  }
+
+  td {
+    padding: 0;
+    border: 0;
+  }
+
+  td:last-child {
+    flex-basis: 100%;
+  }
+}

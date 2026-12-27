@@ -1,0 +1,93 @@
+{
+  "product": "chunkvet",
+  "tagline": "Lint your RAG chunks before you embed them.",
+  "install": "uvx chunkvet <path>",
+  "url": "https://chunkvet.pages.dev",
+  "accent": "#f59e0b",
+  "og": {
+    "text": "       \u001b[1;31mCV001 split-table\u001b[0m  table continues across the boundary\n\n       | Plan | Seats | Requests per day | Price |\n       | :--- | ----: | ---------------: | ----: |\n       | Free | 1 | 1,000 | $0 |\n       | Starter | 5 | 50,000 | $19 |\n       \u001b[36m-- 8< -- chunk 10 ends, chunk 11 starts -------------------------------------------------\u001b[0m\n       | Team | 25 | 500,000 | $99 |\n       | Business | 100 | 5,000,000 | $399 |\n       | Enterprise | Unlimited | Custom | Contact us |"
+  },
+  "scenes": [
+    {
+      "title": "Lint a chunks file",
+      "caption": "chunkvet finds the tables and code blocks that your text splitter cut in half.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "uvx chunkvet chunks.jsonl --top 2"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[1mchunkvet\u001b[0m  5 sources, 17 chunks  \u001b[2mestimated tokens: min 1 / median 41 / max 580\u001b[0m\n\n\u001b[2m  RULE   NAME                SEVERITY  COUNT\u001b[0m\n  CV001  split-table         \u001b[1;31merror   \u001b[0m\u001b[1m      1\u001b[0m\n  CV002  split-code-fence    \u001b[1;31merror   \u001b[0m\u001b[1m      2\u001b[0m\n  CV003  orphan-heading      \u001b[1;31merror   \u001b[0m\u001b[1m      1\u001b[0m\n  CV004  mid-sentence        \u001b[33mwarning \u001b[0m\u001b[1m      1\u001b[0m\n  CV005  tiny-chunk          \u001b[33mwarning \u001b[0m\u001b[1m      1\u001b[0m\n  CV006  oversize-chunk      \u001b[1;31merror   \u001b[0m\u001b[1m      1\u001b[0m\n  CV007  overlap-anomaly     \u001b[33mwarning \u001b[0m\u001b[1m      3\u001b[0m\n  CV008  empty-or-duplicate  \u001b[33mwarning \u001b[0m\u001b[1m      2\u001b[0m\n\n"
+        },
+        {
+          "type": "pause",
+          "ms": 3000
+        },
+        {
+          "type": "output",
+          "text": "\u001b[1mWorst boundaries\u001b[0m (2 of 6)\n\n   1.  \u001b[1mdocs/pricing.md\u001b[0m\n       \u001b[1;31mCV001 split-table\u001b[0m  table continues across the boundary\n\n       | Plan | Seats | Requests per day | Price |\n       | :--- | ----: | ---------------: | ----: |\n       | Free | 1 | 1,000 | $0 |\n       | Starter | 5 | 50,000 | $19 |\n       \u001b[36m-- 8< -- chunk 10 ends, chunk 11 starts -------------------------------------------------\u001b[0m\n       | Team | 25 | 500,000 | $99 |\n       | Business | 100 | 5,000,000 | $399 |\n       | Enterprise | Unlimited | Custom | Contact us |\n\n"
+        },
+        {
+          "type": "pause",
+          "ms": 4500
+        },
+        {
+          "type": "output",
+          "text": "   2.  \u001b[1mdocs/quickstart.md\u001b[0m\n       \u001b[1;31mCV002 split-code-fence\u001b[0m  code block is still open at the end of the chunk\n\n       def track_signup(user_id: str, plan: str) -> None:\n           client.send(\n       \u001b[36m-- 8< -- chunk 13 ends, chunk 14 starts -------------------------------------------------\u001b[0m\n               name=\"signup\",\n               user=user_id,\n               properties={\"plan\": plan},\n           )\n\n\u001b[1;31m5 errors\u001b[0m, \u001b[33m7 warnings\u001b[0m in 17 chunks\n"
+        }
+      ]
+    },
+    {
+      "title": "Preview a splitter on your docs",
+      "caption": "Point it at a docs folder to see what a simple size-based splitter does to it.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "uvx chunkvet ./docs --chunk-size 400 --top 1"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[1mchunkvet\u001b[0m  3 sources, 11 chunks  \u001b[2mestimated tokens: min 42 / median 74 / max 112\u001b[0m\n\n\u001b[2m  RULE   NAME                SEVERITY  COUNT\u001b[0m\n  CV001  split-table         \u001b[1;31merror   \u001b[0m\u001b[1m      1\u001b[0m\n  CV002  split-code-fence    \u001b[1;31merror   \u001b[0m\u001b[1m      2\u001b[0m\n\u001b[2m  CV003  orphan-heading      error         0\u001b[0m\n\u001b[2m  CV004  mid-sentence        warning       0\u001b[0m\n\u001b[2m  CV005  tiny-chunk          warning       0\u001b[0m\n\u001b[2m  CV006  oversize-chunk      error         0\u001b[0m\n\u001b[2m  CV007  overlap-anomaly     warning       0\u001b[0m\n\u001b[2m  CV008  empty-or-duplicate  warning       0\u001b[0m\n\n"
+        },
+        {
+          "type": "pause",
+          "ms": 2500
+        },
+        {
+          "type": "output",
+          "text": "\u001b[1mWorst boundaries\u001b[0m (1 of 2)\n\n   1.  \u001b[1mdocs/pricing.md\u001b[0m\n       \u001b[1;31mCV001 split-table\u001b[0m  table continues across the boundary\n\n       | Plan | Seats | Requests per day | Log retention | Support | Price |\n       | :--- | ----: | ---------------: | :------------ | :------ | ----: |\n       | Free | 1 | 1,000 | 1 day | Community forum | $0 |\n       \u001b[36m-- 8< -- chunk 0 ends, chunk 1 starts (51 characters repeated) --------------------------\u001b[0m\n       | Free | 1 | 1,000 | 1 day | Community forum | $0 |\n       | Starter | 5 | 50,000 | 7 days | Email, two business days | $19 |\n       | Team | 25 | 500,000 | 30 days | Email, one business day | $99 |\n       | Business | 100 | 5,000,000 | 90 days | Chat, four hours | $399 |\n\n\u001b[1;31m3 errors\u001b[0m, 0 warnings in 11 chunks\n"
+        }
+      ]
+    },
+    {
+      "title": "Fail the build in CI",
+      "caption": "The JSON report is for scripts, and exit code 1 fails the CI job.",
+      "hold": 4000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "uvx chunkvet chunks.jsonl --json | jq .summary"
+        },
+        {
+          "type": "output",
+          "text": "{\n  \"sources\": 5,\n  \"chunks\": 17,\n  \"errors\": 5,\n  \"warnings\": 7,\n  \"tokens\": {\n    \"min\": 1,\n    \"median\": 41,\n    \"max\": 580,\n    \"tokenizer\": \"heuristic\"\n  }\n}\n"
+        },
+        {
+          "type": "pause",
+          "ms": 2500
+        },
+        {
+          "type": "command",
+          "text": "uvx chunkvet chunks.jsonl --json > report.json; echo \"exit code $?\""
+        },
+        {
+          "type": "output",
+          "text": "exit code 1\n"
+        }
+      ]
+    }
+  ]
+}
