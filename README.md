@@ -18,6 +18,8 @@ uvx chunkvet <path>
 
 [![chunkvet reporting a split table and a split code block](https://github.com/UjwalAKrishna/chunkvet/raw/main/assets/demo.gif)](https://github.com/UjwalAKrishna/chunkvet/blob/main/assets/demo.mp4)
 
+Social preview image: [assets/og-preview.png](assets/og-preview.png)
+
 Website with an interactive terminal replay: <https://chunkvet.pages.dev>
 
 When a RAG system answers badly, the cause is often the text splitter rather than the vector database: it cut a
