@@ -25,7 +25,7 @@ pytest
 python -m build
 ```
 
-CI runs the same commands on Linux, macOS and Windows for Python 3.10 to 3.13.
+CI runs the same commands, with tests on Python 3.10 to 3.13 on Linux and on Python 3.13 on macOS and Windows.
 
 ## Adding a rule
 
