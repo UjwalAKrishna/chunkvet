@@ -1,0 +1,48 @@
+name: chunkvet
+description: Lint RAG chunks for split tables, broken code fences and orphaned headings before you embed them.
+author: Ujwal A Krishna
+
+branding:
+  icon: scissors
+  color: orange
+
+inputs:
+  path:
+    description: Chunks file (.jsonl or .json), document, or directory of documents to lint.
+    required: true
+  args:
+    description: Extra command line arguments, separated by spaces, such as "--chunk-size 800 --fail-on warning".
+    required: false
+    default: ""
+  version:
+    description: chunkvet version to install from PyPI, such as "1.0.0".
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+
+    - name: Install chunkvet
+      shell: bash
+      env:
+        CHUNKVET_VERSION: ${{ inputs.version }}
+      run: |
+        if [ "$CHUNKVET_VERSION" = "latest" ]; then
+          python -m pip install --quiet --upgrade chunkvet
+        else
+          python -m pip install --quiet "chunkvet==$CHUNKVET_VERSION"
+        fi
+
+    - name: Run chunkvet
+      shell: bash
+      env:
+        CHUNKVET_PATH: ${{ inputs.path }}
+        CHUNKVET_ARGS: ${{ inputs.args }}
+      run: |
+        set -f # split the arguments on spaces without expanding wildcards
+        python -m chunkvet $CHUNKVET_ARGS -- "$CHUNKVET_PATH"
