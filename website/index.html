@@ -6,8 +6,8 @@
   <title>chunkvet: lint RAG chunks before you embed them</title>
   <meta name="description" content="A Python CLI that finds split Markdown tables, broken code fences and orphaned headings in RAG chunks, and fails CI before you embed them.">
   <link rel="canonical" href="https://chunkvet.pages.dev/">
-  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#07080c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f7fb" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://chunkvet.pages.dev/">
   <meta property="og:title" content="chunkvet: lint RAG chunks before you embed them">
@@ -43,74 +43,301 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <header class="hero wrap">
-    <h1><img src="logo.svg" alt="chunkvet" width="330" height="84"></h1>
-    <p class="pitch">Lint your RAG chunks for split tables, broken code fences and orphaned headings before you pay to embed them.</p>
-    <div class="install">
-      <code id="install-command">uvx chunkvet &lt;path&gt;</code>
-      <button type="button" class="copy" data-copy="uvx chunkvet " aria-label="Copy install command" hidden>Copy</button>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#main"><img src="favicon.svg" alt="" width="28" height="28">chunk<span>vet</span></a>
+      <nav aria-label="Page sections">
+        <a href="#rules">Rules</a>
+        <a href="#how">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="button small" href="https://github.com/UjwalAKrishna/chunkvet">GitHub</a>
     </div>
-    <p class="hero-links">
-      <a class="button primary" href="https://github.com/UjwalAKrishna/chunkvet">View on GitHub</a>
-      <a class="button" href="#demo">Try the demo</a>
-    </p>
   </header>
 
   <main id="main">
-    <div class="wrap video-wrap">
-      <video controls muted playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080" aria-label="chunkvet demo: linting a chunks file, previewing a splitter on documents and reading the JSON report">
-        <source src="demo.mp4" type="video/mp4">
-        <a href="demo.mp4">Download the demo video</a>
-      </video>
+    <div class="hero wrap">
+      <p class="eyebrow">A linter for RAG chunks</p>
+      <h1>Catch <span class="grad">broken chunks</span> before you embed them</h1>
+      <p class="pitch">chunkvet finds split tables, broken code fences and orphaned headings, and exits non-zero so CI can stop them.</p>
+      <div class="pill-ring">
+        <div class="install-pill">
+          <span class="dollar" aria-hidden="true">$</span>
+          <code id="install-command">uvx chunkvet &lt;path&gt;</code>
+          <button type="button" class="copy" data-copy="uvx chunkvet " aria-label="Copy install command" hidden>Copy</button>
+        </div>
+      </div>
+      <p class="actions">
+        <a class="button primary" href="#install">Install chunkvet</a>
+        <a class="button" href="#video">Watch the demo</a>
+      </p>
     </div>
 
-    <section class="wrap" id="demo" aria-labelledby="demo-title">
-      <h2 id="demo-title">Terminal replay</h2>
-      <p>Output captured from the real CLI on the files in <a href="https://github.com/UjwalAKrishna/chunkvet/tree/main/examples"><code>examples/</code></a>. Pick a scene.</p>
-      <div id="terminal">
-        <noscript><p>The replay needs JavaScript. The video above shows the same output.</p></noscript>
+    <section class="stage-section wrap" id="demo" aria-labelledby="demo-title">
+      <h2 id="demo-title" class="visually-hidden">Terminal replay</h2>
+      <div class="stage">
+        <div id="terminal">
+          <noscript><p>The replay needs JavaScript. The video further down shows the same output.</p></noscript>
+        </div>
       </div>
+      <p class="note">Output captured from the real CLI on the files in <a href="https://github.com/UjwalAKrishna/chunkvet/tree/main/examples"><code>examples/</code></a>.</p>
+    </section>
+
+    <section class="wrap split" id="problem" aria-labelledby="problem-title">
+      <div class="split-copy rv">
+        <p class="eyebrow">The problem</p>
+        <h2 id="problem-title">Your splitter cut the table in half</h2>
+        <p>When a RAG system answers badly, the cause is often the text splitter rather than the vector database. It cuts a table in half, leaves a heading at the bottom of one chunk while its paragraph goes to the next, or splits a code block mid-function.</p>
+        <p>These chunks are from <a href="https://github.com/UjwalAKrishna/chunkvet/blob/main/examples/chunks.jsonl"><code>examples/chunks.jsonl</code></a>. The rows below the first cut have lost their header, so nothing says that <em>$99</em> is a price.</p>
+        <button type="button" class="button small" id="replay-cut" hidden>Replay the cut</button>
+      </div>
+      <figure class="cutter" id="cutter">
+        <figcaption><span>docs/pricing.md</span><span>excerpt, 3 chunks</span></figcaption>
+        <div class="piece p1">
+          <span class="tag">chunk 10</span>
+          <pre tabindex="0"><code>## Plans
+
+| Plan | Seats | Requests per day | Price |
+| :--- | ----: | ---------------: | ----: |
+| Free | 1 | 1,000 | $0 |
+| Starter | 5 | 50,000 | $19 |</code></pre>
+        </div>
+        <div class="cut c1">
+          <i aria-hidden="true"></i>
+          <p><b>CV001 split-table</b> table continues across the boundary</p>
+        </div>
+        <div class="piece p2">
+          <span class="tag">chunk 11</span>
+          <pre tabindex="0"><code>| Team | 25 | 500,000 | $99 |
+| Business | 100 | 5,000,000 | $399 |
+| Enterprise | Unlimited | Custom | Contact us |
+
+You can change plans at any time.
+
+## Refunds</code></pre>
+        </div>
+        <div class="cut c2">
+          <i aria-hidden="true"></i>
+          <p><b>CV003 orphan-heading</b> heading is separated from the text it describes</p>
+        </div>
+        <div class="piece p3">
+          <span class="tag">chunk 12</span>
+          <pre tabindex="0"><code>Annual plans can be refunded in full
+within 30 days of purchase.</code></pre>
+        </div>
+      </figure>
     </section>
 
     <section class="wrap" id="rules" aria-labelledby="rules-title">
-      <h2 id="rules-title">Eight rules</h2>
-      <p>Errors make the exit code 1 by default. Use <code>--fail-on warning</code> to fail on warnings too.</p>
-      <table role="table">
-        <thead role="rowgroup">
-          <tr role="row">
-            <th role="columnheader" scope="col">Code</th>
-            <th role="columnheader" scope="col">Name</th>
-            <th role="columnheader" scope="col">Severity</th>
-            <th role="columnheader" scope="col">What it catches</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          <tr role="row"><td role="cell">CV001</td><td role="cell">split-table</td><td role="cell"><span class="sev error">error</span></td><td role="cell">A table continues across a chunk boundary, or a chunk has table rows without their header and separator.</td></tr>
-          <tr role="row"><td role="cell">CV002</td><td role="cell">split-code-fence</td><td role="cell"><span class="sev error">error</span></td><td role="cell">A chunk leaves a fenced code block open, or starts inside one opened in an earlier chunk.</td></tr>
-          <tr role="row"><td role="cell">CV003</td><td role="cell">orphan-heading</td><td role="cell"><span class="sev error">error</span></td><td role="cell">A chunk ends with a heading whose text is elsewhere, or holds only headings.</td></tr>
-          <tr role="row"><td role="cell">CV004</td><td role="cell">mid-sentence</td><td role="cell"><span class="sev warning">warning</span></td><td role="cell">A chunk ends without punctuation and the next chunk of the same source carries on in lower case.</td></tr>
-          <tr role="row"><td role="cell">CV005</td><td role="cell">tiny-chunk</td><td role="cell"><span class="sev warning">warning</span></td><td role="cell">Fewer tokens than <code>--min-tokens</code> (default 20).</td></tr>
-          <tr role="row"><td role="cell">CV006</td><td role="cell">oversize-chunk</td><td role="cell"><span class="sev error">error</span></td><td role="cell">More tokens than <code>--max-tokens</code> (default 512), so the embedding model is likely to truncate it.</td></tr>
-          <tr role="row"><td role="cell">CV007</td><td role="cell">overlap-anomaly</td><td role="cell"><span class="sev warning">warning</span></td><td role="cell">More than half of a chunk repeats the one before, or there is no overlap where the source usually has some.</td></tr>
-          <tr role="row"><td role="cell">CV008</td><td role="cell">empty-or-duplicate</td><td role="cell"><span class="sev warning">warning</span></td><td role="cell">A whitespace-only chunk, or an exact copy of an earlier chunk.</td></tr>
-        </tbody>
-      </table>
+      <div class="head rv">
+        <p class="eyebrow">Eight rules</p>
+        <h2 id="rules-title">What gets flagged</h2>
+        <p>Errors make the exit code 1 by default. Use <code>--fail-on warning</code> to fail on warnings too, or <code>--select</code> and <code>--ignore</code> to choose rules.</p>
+      </div>
+      <ul class="bento">
+        <li class="card wide rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M8 4h48v10H8zM8 26h48v10H8zM24 4v10M40 4v10M24 26v10M40 26v10"/><path class="hot" d="M2 20h60" stroke-dasharray="4 5"/></svg>
+          <p class="card-meta"><span class="code">CV001</span><span class="sev error">error</span></p>
+          <h3>split-table</h3>
+          <p>A table continues across a chunk boundary, or a chunk has table rows without their header and separator.</p>
+        </li>
+        <li class="card wide rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M10 6h4M18 6h4M26 6h4M14 13h24M14 27h32M10 34h4M18 34h4M26 34h4"/><path class="hot" d="M2 20h60" stroke-dasharray="4 5"/></svg>
+          <p class="card-meta"><span class="code">CV002</span><span class="sev error">error</span></p>
+          <h3>split-code-fence</h3>
+          <p>A chunk leaves a fenced code block open, or starts inside one opened in an earlier chunk.</p>
+        </li>
+        <li class="card rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="strong" d="M8 10h28" stroke-width="5"/><path class="dim" d="M8 29h48M8 36h36"/><path class="hot" d="M2 20h60" stroke-dasharray="4 5"/></svg>
+          <p class="card-meta"><span class="code">CV003</span><span class="sev error">error</span></p>
+          <h3>orphan-heading</h3>
+          <p>A chunk ends with a heading whose text is elsewhere, or holds only headings.</p>
+        </li>
+        <li class="card rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M8 6h48M8 12h48M8 28h30M8 34h42M8 18h22"/><path class="hot" d="M2 20h60" stroke-dasharray="4 5"/></svg>
+          <p class="card-meta"><span class="code">CV004</span><span class="sev warning">warning</span></p>
+          <h3>mid-sentence</h3>
+          <p>A chunk ends without punctuation and the next chunk of the same source carries on in lower case. Code, tables and lists are skipped.</p>
+        </li>
+        <li class="card rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M8 5h48v30H8z" stroke-dasharray="3 5"/><path class="hot" d="M26 20h12" stroke-width="5"/></svg>
+          <p class="card-meta"><span class="code">CV005</span><span class="sev warning">warning</span></p>
+          <h3>tiny-chunk</h3>
+          <p>Fewer tokens than <code>--min-tokens</code> (default 20).</p>
+        </li>
+        <li class="card rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M10 3h44M10 9h44M10 15h44M10 21h44"/><path class="dim faint" d="M10 33h44M10 38h30"/><path class="hot" d="M2 27h60" stroke-dasharray="4 5"/></svg>
+          <p class="card-meta"><span class="code">CV006</span><span class="sev error">error</span></p>
+          <h3>oversize-chunk</h3>
+          <p>More tokens than <code>--max-tokens</code> (default 512), so the embedding model is likely to truncate it.</p>
+        </li>
+        <li class="card wide rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M6 6h36v18H6z"/><path class="hot" d="M20 16h36v18H20z"/></svg>
+          <p class="card-meta"><span class="code">CV007</span><span class="sev warning">warning</span></p>
+          <h3>overlap-anomaly</h3>
+          <p>More than half of a chunk repeats the one before, or there is no overlap where the source usually has some.</p>
+        </li>
+        <li class="card wide rv">
+          <svg class="ico" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path class="dim" d="M6 6h22v28H6zM11 14h12M11 20h12M11 26h8"/><path class="hot" d="M36 6h22v28H36zM41 14h12M41 20h12M41 26h8"/></svg>
+          <p class="card-meta"><span class="code">CV008</span><span class="sev warning">warning</span></p>
+          <h3>empty-or-duplicate</h3>
+          <p>A whitespace-only chunk, or an exact copy of an earlier chunk.</p>
+        </li>
+      </ul>
     </section>
 
-    <section class="wrap" id="use" aria-labelledby="use-title">
-      <h2 id="use-title">Use it where your chunks are</h2>
+    <section class="wrap" id="how" aria-labelledby="how-title">
+      <div class="head rv">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Three steps, no LLM calls</h2>
+      </div>
+      <div class="flow rv">
+        <i class="flow-line" aria-hidden="true"></i>
+        <ol>
+          <li>
+            <span class="num" aria-hidden="true">1</span>
+            <h3>Read</h3>
+            <p>Give it a <code>.jsonl</code> or <code>.json</code> file of chunks, or a folder of documents to split with <code>--chunk-size</code> and <code>--chunk-overlap</code>.</p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">2</span>
+            <h3>Check</h3>
+            <p>Eight rules run over each chunk and each boundary between neighbouring chunks of the same source.</p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">3</span>
+            <h3>Report</h3>
+            <p>It prints a summary and the worst boundaries, or a JSON report with <code>--json</code>, and sets the exit code.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-      <div class="snippet">
-        <div class="snippet-head"><h3>Command line</h3><button type="button" class="copy" data-copy-from="snippet-cli" aria-label="Copy command line examples" hidden>Copy</button></div>
-        <pre tabindex="0"><code id="snippet-cli">uvx chunkvet chunks.jsonl                 # lint chunks you already produced
+    <section class="wrap" id="output" aria-labelledby="output-title">
+      <div class="head rv">
+        <p class="eyebrow">Real output</p>
+        <h2 id="output-title">The command and what it prints</h2>
+        <p>The quickstart, run on the sample chunks in the repository.</p>
+      </div>
+      <div class="examples">
+        <div class="codecard wide rv">
+          <div class="codecard-head"><span>$ uvx chunkvet examples/chunks.jsonl --top 1</span></div>
+          <pre tabindex="0"><code>chunkvet  5 sources, 17 chunks  estimated tokens: min 1 / median 41 / max 580
+
+  RULE   NAME                SEVERITY  COUNT
+  CV001  split-table         <b class="e">error</b>         1
+  CV002  split-code-fence    <b class="e">error</b>         2
+  CV003  orphan-heading      <b class="e">error</b>         1
+  CV004  mid-sentence        <b class="w">warning</b>       1
+  CV005  tiny-chunk          <b class="w">warning</b>       1
+  CV006  oversize-chunk      <b class="e">error</b>         1
+  CV007  overlap-anomaly     <b class="w">warning</b>       3
+  CV008  empty-or-duplicate  <b class="w">warning</b>       2
+
+Worst boundaries (1 of 6)
+
+   1.  docs/pricing.md
+       <b class="e">CV001 split-table</b>  table continues across the boundary
+
+       | Plan | Seats | Requests per day | Price |
+       | :--- | ----: | ---------------: | ----: |
+       | Free | 1 | 1,000 | $0 |
+       | Starter | 5 | 50,000 | $19 |
+       <b class="c">-- 8&lt; -- chunk 10 ends, chunk 11 starts -----------------------------------------------------</b>
+       | Team | 25 | 500,000 | $99 |
+       | Business | 100 | 5,000,000 | $399 |
+       | Enterprise | Unlimited | Custom | Contact us |
+
+5 errors, 7 warnings in 17 chunks</code></pre>
+        </div>
+        <div class="codecard rv">
+          <div class="codecard-head"><span>--json (excerpt)</span></div>
+          <pre tabindex="0"><code>{
+  "version": 1,
+  "summary": {
+    "sources": 5,
+    "chunks": 17,
+    "errors": 5,
+    "warnings": 7,
+    "tokens": { "min": 1, "median": 41, "max": 580, "tokenizer": "heuristic" }
+  },
+  "rules": [
+    { "code": "CV001", "name": "split-table", "severity": "error", "count": 1 }
+  ],
+  "findings": [
+    {
+      "code": "CV001",
+      "severity": "error",
+      "source": "docs/pricing.md",
+      "chunk": 10,
+      "next_chunk": 11,
+      "message": "table continues across the boundary"
+    }
+  ]
+}</code></pre>
+        </div>
+        <div class="exits rv">
+          <h3>Exit codes</h3>
+          <dl>
+            <div><dt>0</dt><dd>No findings at or above <code>--fail-on</code>.</dd></div>
+            <div><dt>1</dt><dd>At least one finding at or above <code>--fail-on</code>.</dd></div>
+            <div><dt>2</dt><dd>Usage or input error, such as a missing path or invalid JSON.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="install" aria-labelledby="install-title">
+      <div class="head rv">
+        <p class="eyebrow">Install</p>
+        <h2 id="install-title">Use it where your chunks are</h2>
+      </div>
+      <div class="tabs rv">
+        <div class="tablist" aria-label="Install options" hidden>
+          <button type="button" id="tab-uvx" data-panel="panel-uvx">uvx</button>
+          <button type="button" id="tab-pip" data-panel="panel-pip">pip</button>
+          <button type="button" id="tab-pipx" data-panel="panel-pipx">pipx</button>
+          <button type="button" id="tab-action" data-panel="panel-action">GitHub Action</button>
+          <button type="button" id="tab-precommit" data-panel="panel-precommit">pre-commit</button>
+          <button type="button" id="tab-python" data-panel="panel-python">Python</button>
+        </div>
+        <div class="panel" id="panel-uvx">
+          <h3>uvx</h3>
+          <p>Run without installing.</p>
+          <div class="codecard">
+            <div class="codecard-head"><span>uvx</span><button type="button" class="copy" data-copy-from="snippet-uvx" aria-label="Copy uvx snippet" hidden>Copy</button></div>
+            <pre tabindex="0"><code id="snippet-uvx">uvx chunkvet chunks.jsonl                 # lint chunks you already produced
 uvx chunkvet ./docs --chunk-size 800      # preview what a simple splitter does to your docs
 uvx chunkvet chunks.jsonl --json          # machine-readable report for CI</code></pre>
-      </div>
-
-      <div class="snippet">
-        <div class="snippet-head"><h3>GitHub Action</h3><button type="button" class="copy" data-copy-from="snippet-action" aria-label="Copy GitHub Action workflow" hidden>Copy</button></div>
-        <pre tabindex="0"><code id="snippet-action">name: Chunk lint
+          </div>
+        </div>
+        <div class="panel" id="panel-pip">
+          <h3>pip</h3>
+          <p>Python 3.10 or newer, standard library only.</p>
+          <div class="codecard">
+            <div class="codecard-head"><span>pip</span><button type="button" class="copy" data-copy-from="snippet-pip" aria-label="Copy pip snippet" hidden>Copy</button></div>
+            <pre tabindex="0"><code id="snippet-pip">pip install chunkvet
+chunkvet chunks.jsonl</code></pre>
+          </div>
+        </div>
+        <div class="panel" id="panel-pipx">
+          <h3>pipx</h3>
+          <p>Works the same way as uvx.</p>
+          <div class="codecard">
+            <div class="codecard-head"><span>pipx</span><button type="button" class="copy" data-copy-from="snippet-pipx" aria-label="Copy pipx snippet" hidden>Copy</button></div>
+            <pre tabindex="0"><code id="snippet-pipx">pipx run chunkvet chunks.jsonl</code></pre>
+          </div>
+        </div>
+        <div class="panel" id="panel-action">
+          <h3>GitHub Action</h3>
+          <p>Inputs: <code>path</code> (required), <code>args</code> and <code>version</code>.</p>
+          <div class="codecard">
+            <div class="codecard-head"><span>GitHub Action</span><button type="button" class="copy" data-copy-from="snippet-action" aria-label="Copy GitHub Action snippet" hidden>Copy</button></div>
+            <pre tabindex="0"><code id="snippet-action">name: Chunk lint
 on:
   pull_request:
     paths: ["docs/**"]
@@ -124,62 +351,84 @@ jobs:
         with:
           path: docs
           args: --chunk-size 800</code></pre>
-      </div>
-
-      <div class="snippet">
-        <div class="snippet-head"><h3>pre-commit</h3><button type="button" class="copy" data-copy-from="snippet-precommit" aria-label="Copy pre-commit configuration" hidden>Copy</button></div>
-        <pre tabindex="0"><code id="snippet-precommit">repos:
+          </div>
+        </div>
+        <div class="panel" id="panel-precommit">
+          <h3>pre-commit</h3>
+          <p><code>args</code> names the path to lint. The hook runs when a chunks or document file is staged, and lints that whole path.</p>
+          <div class="codecard">
+            <div class="codecard-head"><span>pre-commit</span><button type="button" class="copy" data-copy-from="snippet-precommit" aria-label="Copy pre-commit snippet" hidden>Copy</button></div>
+            <pre tabindex="0"><code id="snippet-precommit">repos:
   - repo: https://github.com/UjwalAKrishna/chunkvet
     rev: v1.0.0
     hooks:
       - id: chunkvet
         args: [docs/]</code></pre>
-      </div>
+          </div>
+        </div>
+        <div class="panel" id="panel-python">
+          <h3>Python</h3>
+          <p><code>lint_chunks</code> returns the same structure as <code>--json</code>.</p>
+          <div class="codecard">
+            <div class="codecard-head"><span>Python</span><button type="button" class="copy" data-copy-from="snippet-python" aria-label="Copy Python snippet" hidden>Copy</button></div>
+            <pre tabindex="0"><code id="snippet-python">from chunkvet import lint_chunks
 
-      <div class="snippet">
-        <div class="snippet-head"><h3>Python</h3><button type="button" class="copy" data-copy-from="snippet-python" aria-label="Copy Python example" hidden>Copy</button></div>
-        <pre tabindex="0"><code id="snippet-python">from chunkvet import lint_chunks
 report = lint_chunks([{"text": "## Refunds", "source": "faq.md"}])
 print(report["summary"]["errors"], [f["code"] for f in report["findings"]])  # 1 ['CV003', 'CV005']</code></pre>
+          </div>
+        </div>
       </div>
       <p id="copy-status" class="visually-hidden" role="status"></p>
     </section>
 
-    <section class="wrap columns" id="how" aria-labelledby="how-title">
-      <div>
-        <h2 id="how-title">How it works</h2>
-        <ul>
-          <li>Reads a <code>.jsonl</code> or <code>.json</code> file of chunks, or splits your Markdown and text files with a built-in recursive character splitter.</li>
-          <li>Runs eight rules over each chunk and each boundary between neighbouring chunks of the same source.</li>
-          <li>Prints a summary and the worst boundaries, or a JSON report, and sets the exit code for CI.</li>
-        </ul>
+    <section class="wrap" id="video" aria-labelledby="video-title">
+      <div class="head rv">
+        <p class="eyebrow">Demo</p>
+        <h2 id="video-title">See a run from start to finish</h2>
       </div>
-      <div>
-        <h2>What it is not</h2>
-        <ul>
-          <li>No LLM calls. The rules are plain code over the text.</li>
-          <li>No network access with the default tokenizer. The optional <code>tiktoken</code> tokenizer downloads its encoding on first use.</li>
-          <li>Token counts are estimates unless you install <code>chunkvet[tiktoken]</code> and pass <code>--tokenizer tiktoken</code>.</li>
-          <li>It does not fix or re-split chunks, embed them or score retrieval.</li>
-        </ul>
+      <div class="video-frame rv">
+        <video controls muted playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080" aria-label="chunkvet demo: linting a chunks file, previewing a splitter on documents and reading the JSON report">
+          <source src="demo.mp4" type="video/mp4">
+          <a href="demo.mp4">Download the demo video</a>
+        </video>
       </div>
     </section>
 
-    <section class="wrap cta" aria-labelledby="star-title">
-      <h2 id="star-title">Found a broken chunk with it?</h2>
-      <p>A star on GitHub helps other people find the tool. Issues with a chunk that was flagged wrongly, or missed, are just as useful.</p>
-      <p class="hero-links">
-        <a class="button primary" href="https://github.com/UjwalAKrishna/chunkvet">Star chunkvet on GitHub</a>
-        <a class="button" href="https://github.com/UjwalAKrishna/chunkvet/issues">Report an issue</a>
-      </p>
+    <section class="wrap narrow" id="faq" aria-labelledby="faq-title">
+      <div class="head rv">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Questions and limits</h2>
+      </div>
+      <details class="rv"><summary>Does it call an LLM?</summary><p>No. It makes no LLM calls and has no runtime dependencies. The rules are plain code over the text.</p></details>
+      <details class="rv"><summary>Does it fix or re-split my chunks?</summary><p>No. chunkvet reports damage. It does not fix or re-split chunks, and it does not measure retrieval quality.</p></details>
+      <details class="rv"><summary>What input does it read?</summary><p>A <code>.jsonl</code> file with one chunk per line or a <code>.json</code> file holding an array, in split order. It also takes a directory, or a single <code>.md</code>, <code>.mdx</code>, <code>.markdown</code>, <code>.txt</code> or <code>.rst</code> file, which it splits with its own recursive character splitter before linting.</p></details>
+      <details class="rv"><summary>Is the built-in splitter the same as my library&#x27;s?</summary><p>No. It is a baseline for previewing size-based splitting. To check your own pipeline, export its chunks to JSONL.</p></details>
+      <details class="rv"><summary>How accurate are the token counts?</summary><p>They are estimates by default: <code>max(ceil(characters / 4), words * 4 // 3)</code>. <code>--tokenizer tiktoken</code> (from <code>chunkvet[tiktoken]</code>) counts with <code>cl100k_base</code>, which may still differ from your embedding model.</p></details>
+      <details class="rv"><summary>What does it not understand?</summary><p>The structure rules are Markdown-centric. HTML tables and PDF layout are not understood. CV004 is a heuristic: it needs the next chunk to start in lower case.</p></details>
+      <details class="rv"><summary>How does it fail a CI job?</summary><p>Exit code 1 means at least one finding at or above <code>--fail-on</code> (default <code>error</code>), 0 means none, and 2 is a usage or input error.</p></details>
+    </section>
+
+    <section class="wrap" aria-labelledby="cta-title">
+      <div class="cta rv">
+        <h2 id="cta-title">Lint your chunks before the next embedding run</h2>
+        <p>Found a chunk that was flagged wrongly, or missed? An issue with that chunk is especially useful. A star helps other people find the tool.</p>
+        <p class="actions">
+          <a class="button primary" href="https://github.com/UjwalAKrishna/chunkvet">Star chunkvet on GitHub</a>
+          <a class="button" href="https://github.com/UjwalAKrishna/chunkvet/issues">Report an issue</a>
+        </p>
+      </div>
     </section>
   </main>
 
   <footer class="wrap">
-    <p>chunkvet is released under the <a href="https://github.com/UjwalAKrishna/chunkvet/blob/main/LICENSE">MIT licence</a>.</p>
+    <div>
+      <img src="logo.svg" alt="chunkvet" width="165" height="42">
+      <p>Released under the <a href="https://github.com/UjwalAKrishna/chunkvet/blob/main/LICENSE">MIT licence</a>.</p>
+    </div>
     <nav aria-label="Project links">
-      <a href="https://github.com/UjwalAKrishna/chunkvet">Source</a>
+      <a href="https://github.com/UjwalAKrishna/chunkvet">GitHub</a>
       <a href="https://pypi.org/project/chunkvet/">PyPI</a>
+      <a href="https://github.com/UjwalAKrishna/chunkvet/issues">Issues</a>
       <a href="https://github.com/UjwalAKrishna/chunkvet/releases">Releases</a>
       <a href="https://github.com/UjwalAKrishna/chunkvet/blob/main/CONTRIBUTING.md">Contributing</a>
     </nav>
