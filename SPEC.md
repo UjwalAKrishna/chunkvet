@@ -38,7 +38,7 @@ uvx chunkvet chunks.jsonl --json          # machine-readable report for CI
 2. **Documents** (a directory, or a `.md`, `.mdx`, `.markdown`, `.txt`, `.rst` file): chunkvet splits each file
    itself with a built-in recursive character splitter (separators `\n\n`, `\n`, `. `, ` `, then hard cut),
    controlled by `--chunk-size` (default 1000 characters) and `--chunk-overlap` (default 100), then lints the
-   result. This shows what a typical size-based splitter does to these documents.
+   result. Directory scans skip hidden directories, `node_modules`, `__pycache__` and `venv`. This shows what a typical size-based splitter does to these documents.
 
 ### Flags
 | Flag | Meaning |
@@ -61,20 +61,21 @@ Exit codes: `0` clean under `--fail-on`, `1` findings at or above the threshold,
 ### Rules
 | Code | Name | Severity | Detects |
 | :-- | :-- | :-- | :-- |
-| CV001 | split-table | error | A Markdown table continues across a chunk boundary (chunk ends in a table row and the next starts with one), or a chunk contains table rows without the header and separator rows. |
-| CV002 | split-code-fence | error | A chunk has an unbalanced fenced code block (odd number of ``` or ~~~ fences). |
-| CV003 | orphan-heading | error | A chunk ends with a Markdown heading that has no body after it, or consists only of headings. |
+| CV001 | split-table | error | A Markdown table continues across a chunk boundary (chunk ends in a table row and the next starts with one, without its own header), or a chunk contains table rows without the header and separator rows (at least two rows with both outer pipes). |
+| CV002 | split-code-fence | error | A chunk leaves a fenced code block (``` or ~~~) open, or starts inside one opened in an earlier chunk. Fence state is carried between chunks of the same source. |
+| CV003 | orphan-heading | error | A chunk ends with a heading (`#` or underlined) that has no body after it, or consists only of headings. A heading repeated by overlap at the start of the next chunk is not reported. |
 | CV004 | mid-sentence | warning | A chunk ends without terminal punctuation or structure and the next chunk of the same source continues in lower case. Skipped inside code fences, tables and lists. |
 | CV005 | tiny-chunk | warning | Fewer tokens than `--min-tokens`. |
 | CV006 | oversize-chunk | error | More tokens than `--max-tokens` (likely truncated by the embedding model). |
-| CV007 | overlap-anomaly | warning | Overlap with the previous chunk is more than 50% of the chunk, or is zero while the median overlap for that source is above zero. |
+| CV007 | overlap-anomaly | warning | Overlap with the previous chunk is more than 50% of the chunk, or is zero while the median overlap for that source is above zero (not reported where a new section starts, or for empty or identical chunks). |
 | CV008 | empty-or-duplicate | warning | Whitespace-only chunk, or exact duplicate of an earlier chunk. |
 
-Overlap is the longest suffix of chunk N that is a prefix of chunk N+1 (cap the search at 2000 characters).
+Overlap is the longest suffix of chunk N that is a prefix of chunk N+1, ignoring whitespace at the cut (cap the search
+at 2000 characters). Matches shorter than 8 characters are treated as no overlap.
 Heuristic token count: `max(ceil(chars / 4), number of whitespace-separated words * 4 // 3)`. Document it as an estimate.
 
 ### Human output
-1. Header line: files or sources, chunk count, token min / median / max.
+1. Header line: source count, chunk count, token min / median / max.
 2. Summary table: rule code, name, severity, count.
 3. "Worst boundaries" (up to `--top`), ranked errors first: the last lines of chunk N, a visible cut marker line,
    the first lines of chunk N+1, with the rule code and source. Tables and code are shown verbatim so the damage is obvious.
@@ -102,6 +103,7 @@ src/chunkvet/loader.py      chunks-file and documents loading, key detection
 src/chunkvet/splitter.py    built-in recursive character splitter (pure)
 src/chunkvet/tokens.py      heuristic and optional tiktoken counters
 src/chunkvet/rules.py       one function per rule (pure), rule registry
+src/chunkvet/structure.py   line-level Markdown helpers used by the rules (pure)
 src/chunkvet/report.py      human and JSON rendering (pure)
 tests/                      one test module per source module, each rule with a positive and a negative case,
                             CLI smoke tests on examples/
@@ -143,6 +145,6 @@ recorder. Outputs: `assets/demo.mp4` (1920x1080, H.264, 30-60 s, under 10 MB), `
 `assets/og-preview.png` (1280x640).
 
 ## 10. Definition of done
-Ruff, mypy strict, pytest and `python -m build` pass locally and in CI on Linux, macOS and Windows for Python
-3.10 to 3.13; `chunkvet examples/chunks.jsonl` prints the expected report and exits 1; every item in sections
+Ruff, mypy strict, pytest and `python -m build` pass locally and in CI, which tests Python 3.10 to 3.13 on Linux
+and Python 3.13 on macOS and Windows; `chunkvet examples/chunks.jsonl` prints the expected report and exits 1; every item in sections
 4-9 exists.
