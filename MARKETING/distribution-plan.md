@@ -88,7 +88,7 @@ Search terms to keep in the release notes and README: RAG, chunking, text splitt
 
 ```sh
 npx wrangler login
-npx wrangler pages project create chunkvet --production-branch main
+npx wrangler pages project create chunkvet --production-branch main --force
 npx wrangler pages deploy website --project-name chunkvet --branch main
 ```
 

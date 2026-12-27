@@ -241,7 +241,7 @@ The site in `website/` is static, with no build step. `wrangler.toml` points Clo
 
 ```sh
 npx wrangler login
-npx wrangler pages project create chunkvet --production-branch main   # first time only
+npx wrangler pages project create chunkvet --production-branch main --force   # first time only
 npx wrangler pages deploy website --project-name chunkvet --branch main
 ```
 
